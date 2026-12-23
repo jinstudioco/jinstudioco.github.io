@@ -1,0 +1,26 @@
+# Reads the game leaderboard once in a while, so the free Supabase project stays active.
+# If the ranking server is down, this job fails and GitHub emails the repository owner.
+# The key below is the public (publishable) key that already ships inside the app.
+name: ranking-check
+on:
+  schedule:
+    - cron: "17 0 * * *"    # 09:17 in Korea
+    - cron: "17 12 * * *"   # 21:17 in Korea
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read the leaderboard
+        env:
+          URL: https://ausmlvrqbihbsorulale.supabase.co
+          KEY: sb_publishable_4GQKYPdjeGmPSWSdGnXcWg_Kjzw0Don
+        run: |
+          for i in 1 2 3; do
+            curl --fail --silent --show-error --max-time 30 --retry 3 --retry-all-errors --retry-delay 20 \
+              -H "apikey: $KEY" "$URL/rest/v1/leaderboard?select=level&limit=1"
+            echo
+            sleep 5
+          done
